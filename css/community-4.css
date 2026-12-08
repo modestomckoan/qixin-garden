@@ -1,0 +1,430 @@
+@media(max-width:600px) {
+.shell {
+  padding:23px 19px 180px
+  }
+.community-preview-label {
+  font-size:7px;
+  letter-spacing:0;
+  max-width:98px;
+  line-height:1.8
+  }
+.header-avatar {
+  width:34px;
+  height:34px;
+  font-size:12px
+  }
+.header-right {
+  gap:8px
+  }
+.header-right .round {
+  width:34px;
+  height:34px
+  }
+.brand {
+  font-size:27px
+  }
+.brand em {
+  font-size:16px
+  }
+.community-topline {
+  display:none
+  }
+.community-topline h1 {
+  font-size:25px;
+  line-height:1.6;
+  letter-spacing:.5px;
+  margin:10px 0
+  }
+.community-topline .eyebrow {
+  font-size:7px;
+  letter-spacing:1.7px
+  }
+.community-topline p {
+  font-size:10px;
+  line-height:1.9;
+  max-width:310px;
+  letter-spacing:0
+  }
+.compose-desktop {
+  display:none
+  }
+.community-banner {
+  min-height:213px;
+  padding:22px 20px;
+  border-radius:20px
+  }
+.banner-copy {
+  width:68%
+  }
+.banner-eyebrow {
+  font-size:7px;
+  letter-spacing:1px
+  }
+.community-banner h2 {
+  font-size:25px;
+  margin:9px 0;
+  line-height:1.45;
+  letter-spacing:.5px
+  }
+.community-banner p {
+  font-size:8px;
+  line-height:1.9;
+  margin-bottom:13px;
+  max-width:190px
+  }
+.banner-button {
+  font-size:8px;
+  padding:7px 9px
+  }
+.banner-photo {
+  width:31%;
+  top:32px;
+  bottom:27px;
+  right:13px;
+  border-width:4px;
+  transform:rotate(7deg)
+  }
+.photo-label {
+  font-size:7px
+  }
+.banner-flower {
+  font-size:33px;
+  right:27%;
+  bottom:16px
+  }
+.community-toolbar {
+  margin:23px 0 16px;
+  gap:10px;
+  flex-wrap:wrap
+  }
+.community-feed-tabs {
+  gap:24px
+  }
+.community-feed-tabs button {
+  font-size:13px
+  }
+.community-search {
+  width:145px;
+  padding:8px 10px;
+  gap:5px
+  }
+.community-search input {
+  font-size:8px
+  }
+.community-search span {
+  font-size:18px
+  }
+.community-topics {
+  margin-right:-19px;
+  padding-right:19px;
+  gap:7px
+  }
+.community-topic-pill {
+  font-size:8px;
+  padding:8px 11px
+  }
+.feed-status {
+  font-size:8px;
+  min-height:3px;
+  margin:9px 0
+  }
+.community-feed {
+  column-count:2;
+  column-gap:11px
+  }
+.community-post {
+  border-radius:15px;
+  margin-bottom:13px
+  }
+.post-cover.tall {
+  height:216px
+  }
+.post-cover.medium {
+  height:185px
+  }
+.post-cover.short {
+  height:159px
+  }
+.post-cover.quote {
+  padding:18px 12px
+  }
+.cover-quote {
+  font-size:18px;
+  line-height:1.8;
+  margin:15px 0
+  }
+.cover-kicker {
+  font-size:6px;
+  letter-spacing:1.3px
+  }
+.quote-leaf {
+  font-size:22px
+  }
+.post-content {
+  padding:11px 10px 10px
+  }
+.post-topic {
+  font-size:8px
+  }
+.post-content h3 {
+  font-size:11px;
+  line-height:1.8;
+  margin:5px 0 10px
+  }
+.post-author {
+  gap:5px;
+  font-size:8px
+  }
+.community-avatar.small {
+  width:20px;
+  height:20px;
+  font-size:9px
+  }
+.post-like {
+  font-size:15px;
+  gap:3px
+  }
+.post-like span {
+  font-size:8px
+  }
+.post-image-topic {
+  font-size:7px;
+  padding:5px 7px;
+  left:9px;
+  bottom:10px;
+  max-width:90%
+  }
+.post-bookmark {
+  width:24px;
+  height:24px;
+  right:8px;
+  top:8px;
+  font-size:15px
+  }
+.checkin-number {
+  font-size:55px;
+  margin-top:12px
+  }
+.checkin-number span {
+  font-size:8px
+  }
+.checkin-cover-line {
+  font-size:13px;
+  letter-spacing:0
+  }
+.checkin-sticker {
+  font-size:7px;
+  letter-spacing:.5px;
+  margin-top:15px
+  }
+.community-fab {
+  display:block;
+  position:fixed;
+  right:23px;
+  bottom:111px;
+  z-index:8;
+  width:49px;
+  height:49px;
+  border-radius:50%;
+  background:#667f50;
+  color:#fffdeb;
+  font-size:28px;
+  box-shadow:0 7px 20px #50683833;
+  border:1px solid #94a97a
+  }
+.dock {
+  max-width:calc(100% - 30px);
+  height:65px;
+  bottom:18px
+  }
+.dock button {
+  min-width:48px;
+  font-size:8px;
+  gap:5px
+  }
+.dock svg {
+  width:22px;
+  height:22px
+  }
+.community-end {
+  font-size:13px;
+  padding:21px 0 5px
+  }
+.community-end span {
+  font-size:8px
+  }
+.community-detail-modal {
+  padding:29px 21px;
+  width:100%
+  }
+.detail-image {
+  height:270px;
+  border-radius:15px
+  }
+.community-detail h2 {
+  font-size:22px;
+  line-height:1.65
+  }
+.detail-body {
+  font-size:12px;
+  line-height:2
+  }
+.detail-author {
+  gap:9px;
+  padding-right:20px;
+  margin-bottom:18px
+  }
+.detail-author b {
+  font-size:11px
+  }
+.detail-author small {
+  font-size:8px
+  }
+.detail-follow {
+  font-size:9px;
+  padding:8px 12px
+  }
+.detail-quote {
+  min-height:240px;
+  font-size:25px
+  }
+.detail-actions {
+  gap:7px
+  }
+.detail-actions button {
+  font-size:10px;
+  padding:8px 11px
+  }
+.comment-row p {
+  font-size:11px
+  }
+.comment-form {
+  gap:7px
+  }
+.comment-form input {
+  font-size:9px;
+  padding:12px!important
+  }
+.comment-form button {
+  padding:11px 14px;
+  font-size:9px
+  }
+.community-profile-card h2 {
+  font-size:25px
+  }
+.community-empty {
+  padding:40px 20px
+  }
+.community-empty h3 {
+  font-size:19px
+  }
+.community-empty p {
+  font-size:10px
+  }
+.cover-picker {
+  gap:8px
+  }
+.pick-cover,.upload-cover {
+  height:57px
+  }
+.community-mini-stats b {
+  font-size:26px
+  }
+.community-mini-stats>span {
+  font-size:9px
+  }
+.footer {
+  font-size:8px
+  }
+.mini-player {
+  max-width:calc(100% - 30px)
+  }
+.community-preview-label {
+  display:none
+  }
+.header-right {
+  gap:10px
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+.community-post {
+  transition:none!important
+  }
+}
+
+.mobile-community-checkin {
+display:none
+}
+
+@media(max-width:760px) {
+.mobile-community-checkin {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  border-bottom:1px solid #c6d5b477;
+  padding:15px 3px 13px;
+  font-size:9px;
+  color:#8a9f74
+  }
+.mobile-community-checkin button {
+  background:none;
+  font-size:9px;
+  color:#6d8956;
+  padding:0;
+  flex-shrink:0
+  }
+}
+
+@media(max-width:600px) {
+.community-banner h2 {
+  font-size:23px;
+  letter-spacing:0
+  }
+.post-content h3 {
+  font-size:12px
+  }
+.post-author {
+  font-size:9px
+  }
+.post-like span {
+  font-size:9px
+  }
+.preview-aside-note {
+  color:#8e9f7c
+  }
+}
+
+#view-community .community-topline{display:flex;align-items:center;justify-content:space-between;padding:24px 0 12px;margin-top:0;margin-bottom:0}
+#view-community .community-topline h1{margin:0;font:500 clamp(30px,4vw,44px)/1.25 Georgia,"Songti SC",SimSun,serif;letter-spacing:.1em;color:#324d40}
+#view-community .compose-desktop{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:0;padding:0 18px;border-radius:24px;background:#405e50;color:#fff;font-size:14px}
+#view-community .community-fab{display:none}
+#view-community .community-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:5px 0 0;border:0;border-bottom:1px solid #cbd5c5;background:transparent;box-shadow:none;border-radius:0}
+#view-community .community-feed-tabs{display:flex;gap:clamp(16px,3vw,32px);background:transparent;padding:0}
+#view-community .community-feed-tabs button{position:relative;border:0;border-radius:0;background:none;white-space:nowrap;padding:12px 0;font-size:15px;color:#677569}
+#view-community .community-feed-tabs .active{color:#2e4a3c;font-weight:700}
+#view-community .community-feed-tabs .active:after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:22px;height:3px;border-radius:2px;background:#587958}
+#view-community .community-search{width:min(220px,32%);min-width:0;border-radius:24px;background:#ffffff85;margin:0 0 5px;padding:6px 10px}
+#view-community .community-search input{font-size:14px;width:100%;min-width:0}
+@media(max-width:600px){#view-community .community-topline{padding:18px 0 8px}#view-community .community-toolbar{flex-wrap:wrap}#view-community .community-feed-tabs{gap:16px}#view-community .community-search{flex:1;min-width:85px;max-width:160px}#view-community .community-search input{font-size:13px}}
+
+body:has(#view-community.active) .shell>header{padding:0;margin:0 auto 6px;max-width:940px;min-height:0}
+body:has(#view-community.active) .brand{font-size:16px;letter-spacing:1px}
+body:has(#view-community.active) .brand em{font-size:12px;margin-left:3px}
+#view-community .community-toolbar{margin-top:0;padding-top:0}
+#view-community .community-feed-tabs button{font-size:clamp(19px,2.2vw,26px);font-weight:550;padding:10px 0 13px}
+#view-community .community-feed-tabs .active{font-weight:750}
+#view-community .community-search{margin-left:auto}
+#view-community .compose-desktop{white-space:nowrap;align-self:center}
+@media(max-width:600px){#view-community .community-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-bottom:9px}#view-community .community-feed-tabs{grid-column:1/-1;gap:24px}#view-community .community-search{width:100%;max-width:none;margin:0}#view-community .compose-desktop{min-height:32px;padding:5px 13px}}
+
+.personal-avatar-image{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}.community-avatar:has(.personal-avatar-image){overflow:hidden;padding:0}.personal-avatar-edit{display:inline-flex;align-items:center;gap:12px;color:#405e50;background:transparent;padding:4px}.personal-avatar-edit .community-avatar{width:52px;height:52px;border-radius:50%}
+
+body.reading-notes>.shell,body.reading-notes .dock,body.reading-notes .mini-player{display:none!important}
+#note-reader{max-width:680px;margin:0 auto;padding:0 16px 50px}
+#note-reader>header{position:sticky;top:0;z-index:2;background:#f8f9f1f5;padding:10px 0}
+#note-reader>header button{color:#365744;background:none;font-size:16px;padding:8px}
+#note-reader>article{background:#fffef9;border-radius:18px;padding:clamp(16px,4vw,30px);margin:0 0 20px}
+#note-reader .detail-image{min-height:180px;height:clamp(210px,48vh,420px);background-position:center;background-size:cover}
+#note-reader .community-detail h2{font-size:24px;margin:18px 0 10px}
