@@ -6,11 +6,7 @@
  const recordedGroups=['自我关怀','睡前安心','找回专注','减轻压力','慢慢成长'];
  Object.assign(groups,{sleep:'睡前安心',night:'睡前安心',focus:'找回专注',rest:'减轻压力'});
  function openRecording(group,minutes,index){
-  pause();
-  openModal('<h2 id="dialog-title">'+group+'</h2><p>'+minutes+' 分钟 · 冥想引导</p><audio id="guided-recording" aria-label="'+group+'" controls preload="metadata" style="width:100%"></audio>');
-  const audio=document.querySelector('#guided-recording');audio.src='assets/guided/'+String(index).padStart(2,'0')+'.mp3';audio.play().catch(()=>{});
-  const observer=new MutationObserver(()=>{if(!audio.isConnected){audio.pause();observer.disconnect()}});
-  observer.observe(document.querySelector('#modal-body'),{childList:true});
+  select(find('guided-'+index));
  }
  function courses(category){
   for(const button of categories.children)button.setAttribute('aria-pressed',String(button.textContent===category));
@@ -19,12 +15,12 @@
    if(category!=='全部'&&category!==group)return;
    [5,10,15].forEach((minutes,i)=>{
     const b=document.createElement('button');b.className='course-line';
-    b.innerHTML='<img alt="" src="assets/quiet/scene-'+[5,2,3,6,7][g]+'.webp"><span><b>'+group+' · '+minutes+' 分钟</b><small>冥想引导</small></span>';
+    b.innerHTML='<img alt="" src="assets/quiet/scene-'+[5,2,3,6,7][g]+'.webp"><span><b>'+group+' <span style="white-space:nowrap">'+minutes+'分钟</span></b></span>';
     b.onclick=()=>openRecording(group,minutes,g*3+i+1);rows.append(b);
    });
   });
   for(const p of practices.filter(p=>category==='全部'||groups[p.id]===category)){
-   const b=document.createElement('button');b.className='course-line';b.innerHTML='<img alt="" src="assets/quiet/scene-'+(art[p.id]||1)+'.webp"><span><b>'+esc(p.title)+'</b><small>'+esc(p.tag)+' · '+p.minutes+' 分钟</small></span>';b.onclick=()=>select(p);rows.append(b);
+   const b=document.createElement('button');b.className='course-line';b.innerHTML='<img alt="" src="assets/quiet/scene-'+(art[p.id]||1)+'.webp"><span><b>'+esc(p.title)+' · '+p.minutes+' 分钟</b></span>';b.onclick=()=>select(p);rows.append(b);
   }
  }
  for(const name of ['全部',...new Set([...recordedGroups,...practices.map(p=>groups[p.id]||'其他')])]){const b=document.createElement('button');b.textContent=name;b.onclick=()=>courses(name);categories.append(b)}
@@ -85,7 +81,7 @@
  const hero=document.createElement('div');
  hero.className='garden-feature';
  const featured=sounds.find(card=>card.querySelector('strong').textContent==='湖水轻拍');
- hero.innerHTML='<div><small>花园选听</small><h3>湖水轻拍</h3></div><button type="button" aria-label="播放湖水轻拍">▷</button>';
+ hero.innerHTML='<div><h3>湖水轻拍</h3></div><button type="button" aria-label="播放湖水轻拍">▷</button>';
  hero.style.backgroundImage='linear-gradient(0deg,rgba(20,45,37,.74),transparent 72%),url("'+featured.querySelector('img').getAttribute('src')+'")';
  list.before(hero);
  const featuredPlay=hero.querySelector('button');
@@ -93,6 +89,7 @@
  function syncFeatured(){const on=featured.getAttribute('aria-pressed')==='true';featuredPlay.textContent=on?'Ⅱ':'▷';featuredPlay.setAttribute('aria-label',(on?'暂停':'播放')+'湖水轻拍');featuredPlay.setAttribute('aria-pressed',String(on))}
  new MutationObserver(syncFeatured).observe(featured,{attributes:true,attributeFilter:['aria-pressed']});syncFeatured();
  function showGarden(show){main.hidden=show;garden.hidden=!show;if(!show)garden.querySelector('audio').pause();window.scrollTo(0,0)}
- main.querySelector('.tool-tiles').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;if(b.dataset.tool==='garden')showGarden(true);else select(find(b.dataset.tool))};
+ const tools={garden:()=>showGarden(true),pomodoro:()=>location.assign('quiet-tools.html#timer'),game:()=>location.assign('quiet-tools.html#games'),custom:()=>customize()};
+ main.querySelector('.tool-tiles').onclick=e=>{const button=e.target.closest('[data-tool]');if(button)tools[button.dataset.tool]()};
  document.querySelector('#garden-back').onclick=()=>{showGarden(false);main.querySelector('[data-tool=garden]').focus()};
 })();
