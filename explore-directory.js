@@ -8,7 +8,7 @@
  function addCourse(track,title,cover){
   const button=document.createElement('button');
   button.className='course-line';
-  button.innerHTML='<img alt="" src="assets/courses/'+cover+'.webp"><span><b>'+esc(title)+'</b><small>'+track.minutes+' 分钟</small></span>';
+  button.innerHTML='<img alt="" src="assets/courses/'+cover+'.webp?v=photo15"><span><b>'+esc(title)+'</b><small>'+track.minutes+' 分钟</small></span>';
   button.onclick=()=>select(track);
   rows.append(button);
  }
