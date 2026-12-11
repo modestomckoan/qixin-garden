@@ -1,0 +1,26 @@
+name: Assemble recordings
+on:
+  push:
+    branches: [voice-dec11-stage2]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and assemble recordings
+        run: |
+          python3 - <<'PY'
+          import pathlib,hashlib,json
+          for name,digest in json.load(open('chunks/checksums.json')).items():
+              chunks=sorted(pathlib.Path('chunks').glob(name+'.*'),key=lambda p:int(p.suffix[1:]))
+              b=b''.join(x.read_bytes() for x in chunks)
+              assert hashlib.sha256(b).hexdigest()==digest
+              pathlib.Path('assets/guided',name).write_bytes(b)
+          PY
+          git add assets/guided
+          git rm -q -- 'assets/guided/*.mp3.*'
+          git rm -qr chunks
+          git -c user.name=Qixin -c user.email=modestomckoan@users.noreply.github.com commit -m 'Verify 21 updated recordings'
+          git push origin HEAD:refs/heads/voice-dec11-verified
