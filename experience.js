@@ -91,7 +91,7 @@ function displaySilence(){
   skipQuiet.textContent='跳过留白 · '+Math.ceil(gap[1]-elapsed)+' 秒';
   skipQuiet.onclick=()=>seek(gap[1]);
  }
- if(loadingTrack)$('#player-phrase').textContent='正在缓冲…';
+ if(loadingTrack&&courseAudio.paused)$('#player-phrase').textContent='正在缓冲…';
 }
 async function fetchClip(path,signal){
  for(let attempt=0;attempt<3;attempt++){
@@ -113,6 +113,16 @@ async function fetchClip(path,signal){
 async function bufferCourse(track){
  const request=new AbortController();
  loadingTrack=request;playing=true;update();
+ // Start the actual first recording segment in the tap handler on mobile.
+ const initial=elapsed;
+ const preview=initial<15;
+ if(preview){
+  courseAudio.dataset.track='';
+  courseAudio.src=packedFiles[track.file][0];
+  courseAudio.currentTime=initial||3;
+  courseAudio.volume=state.profile.volume??1;
+  courseAudio.play().catch(()=>{});
+ }
  try{
   const paths=(typeof packedFiles!=='undefined'&&packedFiles[track.file])||[track.file];
   const parts=new Array(paths.length);
@@ -125,6 +135,8 @@ async function bufferCourse(track){
   }
   await Promise.all(Array.from({length:Math.min(4,paths.length)},worker));
   if(loadingTrack!==request||current!==track)return;
+  if(preview&&!courseAudio.paused)elapsed=Math.max(initial||3,courseAudio.currentTime);
+  if(preview&&initial===0&&elapsed<3)elapsed=3;
   loadingTrack=null;
   const previous=loadedUrl;
   loadedUrl=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}));
@@ -135,8 +147,15 @@ async function bufferCourse(track){
   if(loadingTrack===request){pause();toast('网络连接中断，请点击播放重试')}
  }
 }
-courseAudio.ontimeupdate=()=>{if(!loadingTrack&&current?.id===courseAudio.dataset.track&&playing){elapsed=courseAudio.currentTime;update()}};
+courseAudio.ontimeupdate=()=>{if(loadingTrack&&!courseAudio.dataset.track&&!courseAudio.paused){elapsed=courseAudio.currentTime;update();return}if(!loadingTrack&&current?.id===courseAudio.dataset.track&&playing){elapsed=courseAudio.currentTime;update()}};
 courseAudio.onended=()=>{if(loadingTrack||current?.id!==courseAudio.dataset.track||!courseAudio.ended)return;complete();if(repeat){completionRecorded=false;elapsed=0;start()}};
+courseAudio.onloadedmetadata=()=>{
+ if(current?.file&&playing&&elapsed<3&&courseAudio.currentTime<3){
+  courseAudio.currentTime=current.id==='guided-1'?4:3;
+ }
+};
+courseAudio.onwaiting=()=>{if(playing&&!courseAudio.ended)$('#player-phrase').textContent='正在缓冲…'};
+courseAudio.onplaying=()=>{if(playing)update()};
 courseAudio.onpause=()=>{if(playing&&!loadingTrack&&courseAudio.paused&&!courseAudio.ended&&current?.id===courseAudio.dataset.track){playing=false;remember();update()}};
 const basePause=pause;pause=function(){playRequest++;loadingTrack?.abort();loadingTrack=null;courseAudio.pause();basePause();if(noiseGain)noiseGain.gain.setTargetAtTime(0,audioContext.currentTime,.3);remember()};
 function complete(){if(completionRecorded)return;completionRecorded=true;state.sessions++;const log={id:cryptoId(),track:current.id,title:current.title,minutes:current.minutes,date:dateKey(),at:new Date().toISOString(),mood:''};state.logs.unshift(log);state.positions[current.id]=0;persist();render();if(!repeat){pause();state.positions[current.id]=0;persist();openModal('<div class="eyebrow">YOU SHOWED UP FOR YOURSELF</div><h2 id="dialog-title">练习完成</h2><p>练习已完成。此刻，比开始时感觉如何？</p><div class="completion-moods"><button data-complete-mood="轻松一点">轻松一点</button><button data-complete-mood="差不多">差不多</button><button data-complete-mood="有些起伏">有些起伏</button></div><button class="primary" id="finish-practice">结束练习</button>');$('#finish-practice').onclick=()=>{closeModal();closePlayer()};$$('[data-complete-mood]').forEach(b=>b.onclick=()=>{log.mood=b.dataset.completeMood;persist();render();$$('[data-complete-mood]').forEach(x=>x.classList.toggle('selected',x===b))});}}
@@ -144,9 +163,15 @@ start=function(){if(!current)return;
  
  if(current.file){
   if(courseAudio.dataset.track!==current.id){
-   if(location.protocol!=='file:'){if(!loadingTrack)bufferCourse(current);return}
+   if(typeof packedFiles!=='undefined'&&packedFiles[current.file]){
+    if(!loadingTrack)bufferCourse(current);
+    return
+   }
+   courseAudio.preload='auto';
    courseAudio.src=current.file;courseAudio.dataset.track=current.id}
   if(elapsed>=current.minutes*60)elapsed=0;
+  const silence=quietRanges[current.file.split('/').pop()]?.find(([a,b])=>elapsed>=a&&elapsed<b);
+  if(silence&&courseAudio.currentTime===0)elapsed=silence[1];
   // The supplied recordings begin with three to four seconds of silence.
   const introEnd=current.id==='guided-1'?4:3;
   courseAudio.currentTime=elapsed===0?introEnd:elapsed;courseAudio.muted=!voiceOn;courseAudio.volume=state.profile.volume??1;
@@ -158,8 +183,8 @@ start=function(){if(!current)return;
   });return
  }
 if(elapsed>=current.minutes*60){elapsed=0;completionRecorded=false}playing=true;tickAnchor=Date.now();tickBase=elapsed;ambient();const resumeSeg=segment();if(voiceOn&&lastSegment===resumeSeg){const segCount=current.paragraphs.length,segDur=current.minutes*60/segCount,off=Math.max(0,Math.min(segDur,elapsed-resumeSeg*segDur));const clip0=AUDIO_SRC[current.id]&&AUDIO_SRC[current.id][resumeSeg];if(clip0||isAiPractice(current)){playVoiceSegment(resumeSeg,off,state.profile.rate,state.profile.volume);}else{speak();}}else{speak();}clearInterval(timer);timer=setInterval(()=>{elapsed=Math.min(current.minutes*60,tickBase+Math.floor((Date.now()-tickAnchor)/1000));if(elapsed>=current.minutes*60){complete();if(repeat){elapsed=0;tickBase=0;tickAnchor=Date.now();lastSegment=-1;completionRecorded=false;speak()}}else speak();if(playing&&state.profile.sound==='ocean'&&noiseGain)noiseGain.gain.setTargetAtTime(ambientOn?state.profile.ambientVolume*(.3+.2*Math.sin(Date.now()/3500)):0,audioContext.currentTime,.5);if(elapsed%5===0)remember();update()},1000);update();try{if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:current.title,artist:'栖心 Flow',album:sourceLabel(current)});navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',()=>pause());navigator.mediaSession.setActionHandler('seekbackward',()=>seek(elapsed-10));navigator.mediaSession.setActionHandler('seekforward',()=>seek(elapsed+10))}}catch{}};
-const baseSelect=select;select=function(p){if(!p)return;const position=state.positions[p.id]||0;completionRecorded=false;baseSelect(p);if(position>0&&position<p.minutes*60){elapsed=position;if(current.file&&!loadingTrack)courseAudio.currentTime=position;tickBase=elapsed;tickAnchor=Date.now();lastSegment=-1;speak();update()}remember()};
-seek=function(n){if(!current)return;if(current.file){elapsed=Math.max(0,Math.min(current.minutes*60-1,n));if(!loadingTrack&&courseAudio.dataset.track===current.id)courseAudio.currentTime=elapsed;remember();update();return}elapsed=Math.min(current.minutes*60-1,Math.max(0,n));tickBase=elapsed;tickAnchor=Date.now();lastSegment=-1;if(playing)speak();remember();update()};
+const baseSelect=select;select=function(p){if(!p)return;const position=state.positions[p.id]||0;completionRecorded=false;baseSelect(p);if(position>0&&position<p.minutes*60){elapsed=position;if(current.file&&(!loadingTrack||(!courseAudio.dataset.track&&position<15)))courseAudio.currentTime=position;else if(current.file&&loadingTrack)courseAudio.pause();tickBase=elapsed;tickAnchor=Date.now();lastSegment=-1;speak();update()}remember()};
+seek=function(n){if(!current)return;if(current.file){elapsed=Math.max(0,Math.min(current.minutes*60-1,n));if(loadingTrack)courseAudio.pause();else if(courseAudio.dataset.track===current.id)courseAudio.currentTime=elapsed;remember();update();return}elapsed=Math.min(current.minutes*60-1,Math.max(0,n));tickBase=elapsed;tickAnchor=Date.now();lastSegment=-1;if(playing)speak();remember();update()};
 $('#ambient-toggle').onclick=()=>{ambientOn=!ambientOn;$('#ambient-toggle').setAttribute('aria-pressed',ambientOn);$('#ambient-toggle').style.opacity=ambientOn?'1':'.5';if(playing)ambient()};
 function cancelSleep(){clearInterval(sleepInterval);sleepInterval=null;sleepDeadline=0;$('#sleep-timer').textContent='定时关闭';update()}
 $('#sleep-timer').onclick=()=>{openModal('<div class="eyebrow">REST WITHOUT WATCHING THE CLOCK</div><h2 id="dialog-title">让声音，按时停下来。</h2><p>到时会暂停人声和底音。浏览器被系统挂起时，停止时机取决于系统调度。</p><div class="timer-options">'+[1,5,10,15,30,60].map(m=>`<button class="pill-btn" data-sleep-minutes="${m}">${m} 分钟</button>`).join('')+'</div><button class="primary" id="cancel-sleep">取消定时</button>');$('#cancel-sleep').onclick=()=>{cancelSleep();closeModal();toast('定时关闭已取消')};$$('[data-sleep-minutes]').forEach(b=>b.onclick=()=>{cancelSleep();const m=Number(b.dataset.sleepMinutes);sleepDeadline=Date.now()+m*60000;$('#sleep-timer').textContent=m+' 分钟后关闭';sleepInterval=setInterval(()=>{if(Date.now()>=sleepDeadline){pause();cancelSleep();toast('定时结束，声音已暂停')}else update()},1000);closeModal();toast('已设置 '+m+' 分钟后暂停')})};
