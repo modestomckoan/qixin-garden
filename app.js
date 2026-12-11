@@ -5,6 +5,11 @@ const SPRITE_BG='https://aka.doubaocdn.com/s/UdEwQfLFs9';
 // 开屏入场动画：4.2 秒后自动淡出，点击任意处立即跳过
 (function(){
   const splash=document.getElementById('splash'); if(!splash) return;
+  if(document.documentElement.classList.contains('direct-explore')){
+    splash.remove();
+    return;
+  }
+  window.addEventListener('pagehide',()=>splash.remove(),{once:true});
   let gone=false;
   function hide(){ if(gone)return; gone=true; splash.classList.add('hide'); setTimeout(()=>splash.remove(),1000); }
   splash.addEventListener('click',hide);
