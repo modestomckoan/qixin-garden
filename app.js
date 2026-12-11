@@ -94,9 +94,15 @@ window.addEventListener('popstate',event=>{
 });
 $('#modal-close').onclick=()=>history.back();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(currentSubpage)history.back();else closePlayer()}});
+const guidedTitles=[
+ ['手放心口，抱抱自己','像对朋友那样对自己','让暖光照进心里'],
+ ['从眉心开始放松','把心事放进床边的小篮子','让疲惫顺着身体流走'],
+ ['从一数起，跟着呼吸','听见声音，回到呼吸','走神了，再回来就好'],
+ ['呼出身体里的紧绷','去心里那个安心的地方','压力是云，你是天空']
+];
 const recordedCourses=['自我关怀','睡前安心','找回专注','减轻压力','慢慢成长'].flatMap((title,g)=>[5,10,15].map((minutes,i)=>{
  const index=g*3+i+1;
- return {id:'guided-'+index,title:title+' · '+minutes+' 分钟',minutes,tag:title,category:['self','sleep','focus','focus','self'][g],art:g%3,source:'recording',paragraphs:[''],file:'assets/guided/'+String(index).padStart(2,'0')+'.mp3'};
+ return {id:'guided-'+index,title:guidedTitles[g]?.[i]??(title+' · '+minutes+' 分钟'),minutes,tag:title,category:['self','sleep','focus','focus','self'][g],art:g%3,source:'recording',paragraphs:[''],file:'assets/guided/'+String(index).padStart(2,'0')+'.mp3'};
 }));
 function all(){return [...practices,...recordedCourses,...state.custom]}function find(id){return all().find(p=>p.id===id)}
 function artStyle(p){return `background-image:url('${SPRITE_BG}');background-position:${p.art===0?'0':p.art===1?'50':'100'}% 50%`}

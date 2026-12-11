@@ -19,7 +19,10 @@
   rows.replaceChildren();
   recordedGroups.forEach((group,g)=>{
    if(category!=='全部'&&category!==group)return;
-   for(let index=g*3+1;index<=g*3+3;index++)addCourse(find('guided-'+index),group,index);
+   for(let index=g*3+1;index<=g*3+3;index++){
+    const track=find('guided-'+index);
+    addCourse(track,guidedTitles[g]?track.title:group,index);
+   }
   });
   for(const p of practices.filter(p=>category==='全部'||groups[p.id]===category)){
    addCourse(p,p.title,art[p.id]);
