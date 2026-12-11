@@ -52,3 +52,25 @@ body #headband-connect{font-size:14px;}
  body #view-home .hero{padding-top:20px}
  body #view-explore .tool-tiles button{font-size:13px}
 }
+*{-webkit-tap-highlight-color:transparent}
+html,body{scroll-behavior:auto!important}
+body .view.active,body .dock button{animation:none!important;transition:none!important}
+body #view-home .hero{padding-top:clamp(48px,calc(47svh - 275px),260px);padding-bottom:clamp(20px,4svh,44px)}
+body #view-home .hero h1{margin:19px auto 20px}
+body #view-home #intention-form{margin-inline:auto;max-width:560px}
+body #home-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:920px;margin:auto}
+body #home-cards .card{min-width:0;width:auto}
+body #home-cards .cover{height:clamp(158px,19vw,208px);aspect-ratio:auto;border-radius:20px;min-height:0}
+body #home-cards .art{background-size:cover!important;background-position:center!important}
+body #home-cards .cover-text{padding:14px;inset:auto 0 0;background:linear-gradient(transparent,#102820bf);padding-top:42px}
+body #home-cards .cover-text h3{font-size:18px;line-height:1.35;margin:0 0 9px}
+body #home-cards .tag{display:none}
+body #home-cards .heart{top:8px;right:8px}
+body #home-cards .play-card{height:30px;width:30px;font-size:12px}
+@media(max-width:680px){
+ body #home-cards{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;gap:12px}
+ body #home-cards .card{flex:0 0 clamp(145px,43vw,190px);scroll-snap-align:start}
+ body #home-cards .cover{height:158px}
+ body #home-cards .cover-text h3{font-size:16px}
+ body #home-cards .cover-text{padding:38px 12px 10px}
+}

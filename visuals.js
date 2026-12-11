@@ -1,6 +1,9 @@
 (()=>{
-const ids=['rest','sleep','kind','focus','morning','night','body','commute','boundaries','exam','gratitude','reset','lonely','slow-night'];
-function imageFor(p){const i=ids.indexOf(p.id);return CARD_IMAGES[i<0?(Number(p.art)||0):i]}
+const covers={rest:'forest-stream',sleep:'night',kind:'birds',focus:'stream',morning:'wind',night:'boat',body:'waves',commute:'cafe',boundaries:'forest-rain',exam:'rain',gratitude:'fire',reset:'heavy-rain',lonely:'crackle-fire','slow-night':'thunder-rain'};
+function imageFor(p){
+ const scene=covers[p.id]||['forest-stream','night','waves'][Number(p.art)||0]||'wind';
+ return 'assets/garden/'+scene+'.webp';
+}
 artStyle=function(p){return `background-image:url('${imageFor(p)}');background-size:cover;background-position:center`};
 const selectBefore=select;select=function(p){selectBefore(p);if(p){$('#player-bg').style.backgroundImage=`linear-gradient(#27352544,#142511cc),url('${imageFor(p)}')`;$('#player-bg').style.backgroundSize='cover';$('#player-bg').style.backgroundPosition='center'}};
 const front=$('.affirm-card');const deck=document.createElement('div');deck.className='affirm-deck';front.before(deck);deck.append(front);front.classList.add('deck-front');front.style.transform='';front.setAttribute('tabindex','0');front.setAttribute('role','group');front.setAttribute('aria-roledescription','可滑动心语卡片');front.setAttribute('aria-label','左右滑动切换心语，也可以使用下方按钮或左右方向键');
