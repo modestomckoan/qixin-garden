@@ -1,0 +1,34 @@
+name: Build iPhone IPA
+on:
+  push:
+    branches: [ios-personal-build]
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble offline recordings
+        run: |
+          mkdir -p ios/guided
+          cp assets/guided/*.mp3 ios/guided/
+          python3 - <<'PY'
+          import pathlib
+          for name in ['rest','kind','night','morning','focus','sleep']:
+              parts=sorted(pathlib.Path('assets/guided').glob(name+'.mp3.*'),key=lambda p:int(p.suffix[1:]))
+              pathlib.Path('ios/guided/'+name+'.mp3').write_bytes(b''.join(p.read_bytes() for p in parts))
+          PY
+      - name: Compile
+        run: |
+          xcodebuild -project ios/Qixin.xcodeproj -target Qixin -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CONFIGURATION_BUILD_DIR="$PWD/Payload" build
+          test -x Payload/Qixin.app/Qixin
+          zip -qry Qixin.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Qixin-iPhone
+          path: Qixin.ipa
+          retention-days: 7
