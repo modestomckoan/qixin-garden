@@ -75,105 +75,46 @@ segment=function(){if(!current)return 0;const weights=current.paragraphs.map(t=>
 const baseUpdate=update;
 update=function(){baseUpdate();displaySilence();if(current?.file)courseAudio.muted=!voiceOn;for(const id of ['read-script','copy-script'])document.getElementById(id).hidden=Boolean(current?.file&&!practices.includes(current));if(sleepDeadline)$('#timer-hint').textContent='定时关闭剩余 '+format(Math.max(0,Math.ceil((sleepDeadline-Date.now())/1000)))+'';else $('#timer-hint').textContent='';};
 const courseAudio=new Audio();
-const quietRanges={"01.mp3": [[6.6, 23.15], [158.8, 178.25]], "02.mp3": [[6.8, 21.55], [85.1, 100.85], [154.6, 171.75], [231.7, 246.85], [270.5, 276.45], [320.5, 335.85], [386.0, 402.15], [451.3, 466.85], [523.5, 538.25]], "03.mp3": [[9.9, 25.75], [108.5, 126.45], [212.2, 228.35], [297.3, 313.65], [376.7, 380.75], [388.0, 400.85], [421.6, 437.05], [522.9, 538.25], [604.7, 620.95], [703.5, 718.55], [786.8, 803.15]], "04.mp3": [[8.7, 24.95], [57.0, 73.15], [98.2, 113.75], [137.2, 152.75], [179.2, 194.85], [212.5, 228.05], [251.6, 268.25]], "05.mp3": [[8.3, 25.85], [108.8, 126.15], [195.8, 202.05], [207.9, 225.25], [261.4, 265.45], [308.9, 327.05], [403.2, 420.55], [490.8, 507.75]], "06.mp3": [[8.8, 24.45], [108.2, 124.15], [193.8, 210.95], [291.1, 307.05], [395.0, 411.85], [489.2, 504.95], [576.8, 592.85], [687.8, 702.95], [777.8, 794.25]], "07.mp3": [[5.5, 25.15], [118.5, 136.75], [204.8, 222.55]], "08.mp3": [[10.1, 26.55], [53.0, 57.65], [86.8, 91.95], [101.1, 116.55], [169.7, 185.85], [242.0, 258.65], [304.0, 319.95], [388.4, 404.85], [458.6, 474.35], [525.9, 541.25]], "09.mp3": [[8.1, 24.65], [132.9, 149.65], [262.0, 279.55], [387.0, 403.95], [436.8, 441.15], [516.5, 533.05], [615.3, 619.45], [633.5, 650.55], [653.1, 658.05], [670.9, 676.75], [748.1, 764.55], [827.7, 832.15], [849.3, 853.55], [871.1, 875.35]], "10.mp3": [[9.8, 28.55], [93.0, 111.75], [188.5, 207.25], [259.0, 263.05]], "11.mp3": [[9.8, 24.75], [71.8, 87.35], [120.2, 134.85], [167.6, 182.25], [222.7, 237.45], [285.5, 300.65], [338.0, 353.05], [390.9, 405.95], [438.7, 453.85], [483.1, 497.85], [527.0, 541.65]], "12.mp3": [[9.4, 26.85], [170.3, 188.35], [192.6, 197.65], [355.9, 373.05], [503.0, 520.45], [560.2, 568.85], [708.5, 725.85]], "13.mp3": [[6.6, 21.25], [54.2, 68.75], [98.3, 114.25], [150.2, 166.65], [198.7, 213.75], [244.5, 260.65]], "14.mp3": [[8.6, 22.95], [79.3, 95.05], [151.8, 166.15], [225.8, 241.35], [321.9, 337.25], [339.6, 345.85], [418.0, 432.45], [496.1, 510.55], [547.8, 556.95]], "15.mp3": [[9.7, 25.15], [122.7, 138.35], [200.5, 204.85], [234.8, 254.15], [360.2, 375.55], [473.9, 490.15], [591.7, 608.05], [697.1, 712.45], [795.3, 810.65]], "focus.mp3": [[11.7, 19.35], [27.8, 44.85], [57.1, 72.95], [87.4, 103.35], [118.1, 133.95], [147.3, 166.35]], "kind.mp3": [[11.7, 19.35], [27.8, 39.65], [52.8, 63.55], [77.4, 88.15], [103.0, 115.95], [132.9, 143.65]], "morning.mp3": [[11.7, 19.35], [27.8, 60.35], [71.8, 103.25], [116.6, 148.05], [164.6, 196.05], [212.6, 244.05], [258.9, 290.35]], "night.mp3": [[11.7, 19.35], [27.8, 110.65], [124.3, 205.95], [218.8, 300.45], [314.3, 395.95], [412.9, 494.65], [508.7, 590.45]], "rest.mp3": [[11.7, 19.35], [28.9, 57.65], [73.5, 102.15], [119.4, 148.15], [163.5, 192.15], [209.5, 238.15]], "sleep.mp3": [[11.7, 19.35], [28.9, 57.55], [76.0, 104.65], [120.1, 148.75], [168.4, 197.05], [214.8, 244.55]]};
+const quietRanges={"01.mp3": [], "02.mp3": [], "03.mp3": [], "04.mp3": [], "05.mp3": [], "06.mp3": [], "07.mp3": [], "08.mp3": [], "09.mp3": [], "10.mp3": [], "11.mp3": [], "12.mp3": [], "13.mp3": [], "14.mp3": [], "15.mp3": [], "focus.mp3": [[21.6, 25.65], [36.8, 40.75], [88.4, 92.45], [95.4, 99.35], [110.1, 114.05], [118.6, 123.45], [132.0, 136.15], [153.8, 158.15]], "kind.mp3": [], "morning.mp3": [[6.6, 14.45], [17.1, 24.25], [28.8, 36.65], [40.0, 47.85], [50.6, 57.55], [59.4, 67.65], [71.6, 79.05], [84.6, 93.15], [96.1, 103.35], [106.1, 114.05], [117.6, 125.15], [126.9, 134.55], [138.3, 146.25], [149.0, 156.25], [158.1, 166.35], [170.6, 177.35], [179.4, 186.15], [189.1, 196.25], [200.3, 208.75], [212.0, 219.05], [221.4, 228.85], [232.5, 241.05], [245.7, 253.85], [256.1, 263.35], [266.3, 274.45], [276.8, 284.45]], "night.mp3": [[6.6, 25.75], [28.4, 46.95], [51.5, 70.45], [74.0, 93.05], [95.8, 114.05], [115.9, 134.75], [138.7, 158.05], [160.4, 179.05], [182.7, 201.65], [204.1, 223.75], [229.7, 248.45], [253.0, 271.75], [275.8, 293.75], [298.1, 317.05], [321.4, 340.15], [343.4, 361.35], [364.6, 383.55], [386.7, 406.15], [409.1, 428.25], [431.1, 450.35], [452.9, 471.65], [475.8, 494.95], [500.0, 519.45], [521.7, 540.35], [543.4, 563.25], [565.8, 584.35]], "rest.mp3": [[6.3, 12.55], [14.8, 19.95], [23.9, 29.85], [32.8, 38.45], [41.1, 45.95], [47.5, 53.75], [57.7, 63.85], [66.2, 71.65], [74.4, 81.15], [82.7, 86.95], [90.4, 95.85], [99.4, 105.35], [107.5, 111.75], [114.7, 120.55], [123.0, 127.85], [130.7, 136.85], [141.0, 145.25], [147.7, 152.75], [157.5, 163.85], [166.7, 170.85], [173.4, 178.75], [180.5, 186.95], [191.1, 197.45], [199.3, 203.95], [207.1, 213.05], [214.7, 219.75], [221.6, 226.55], [228.5, 234.35], [238.0, 244.15], [248.3, 254.75], [257.2, 261.35], [264.7, 272.55], [274.7, 279.65], [281.9, 286.45]], "sleep.mp3": [[6.8, 11.55], [14.2, 18.45], [23.1, 28.05], [31.5, 36.65], [39.7, 43.65], [45.5, 50.05], [54.6, 59.35], [78.7, 83.75], [86.2, 90.25], [92.7, 98.75], [102.4, 107.45], [111.9, 117.15], [121.5, 126.55], [136.2, 140.15], [142.3, 146.65], [149.1, 154.55], [162.9, 167.75], [175.5, 179.95], [183.3, 187.65], [197.7, 202.15], [204.9, 210.25], [218.7, 223.25], [227.7, 232.95], [241.8, 247.15], [252.2, 257.55], [259.8, 264.15], [267.5, 273.25], [275.6, 280.15]]};
 const skipQuiet=document.createElement('button');
 skipQuiet.className='pill-btn';
 skipQuiet.hidden=true;
 skipQuiet.style.cssText='align-self:center;color:inherit;margin:0 auto 12px;background:#ffffff18;border:1px solid #ffffff66';
 $('#progress').before(skipQuiet);
-let loadingTrack=null,loadedUrl='',playRequest=0;
+let playRequest=0;
 function displaySilence(){
  const ranges=quietRanges[current?.file?.split('/').pop()]||[];
  const gap=ranges.find(([from,to])=>elapsed>=from&&elapsed<to);
- skipQuiet.hidden=!gap||!!loadingTrack;
- skipQuiet.style.display=skipQuiet.hidden?'none':'block';
+ skipQuiet.hidden=!gap;
+ skipQuiet.style.display=gap?'block':'none';
  if(gap){
   skipQuiet.textContent='跳过留白 · '+Math.ceil(gap[1]-elapsed)+' 秒';
   skipQuiet.onclick=()=>seek(gap[1]);
  }
- if(loadingTrack&&courseAudio.paused)$('#player-phrase').textContent='正在缓冲…';
 }
-async function fetchClip(path,signal){
- for(let attempt=0;attempt<3;attempt++){
-  const controller=new AbortController();
-  const cancel=()=>controller.abort();
-  if(signal.aborted)throw new Error('cancelled');
-  signal.addEventListener('abort',cancel);
-  const limit=setTimeout(cancel,45000);
-  try{
-   const response=await fetch(path,{signal:controller.signal,cache:attempt?'reload':'default'});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const bytes=await response.arrayBuffer();
-   if(!bytes.byteLength)throw new Error('empty');
-   return bytes;
-  }catch(error){if(signal.aborted||attempt===2)throw error}
-  finally{clearTimeout(limit);signal.removeEventListener('abort',cancel)}
- }
-}
-async function bufferCourse(track){
- const request=new AbortController();
- loadingTrack=request;playing=true;update();
- // Start the actual first recording segment in the tap handler on mobile.
- const initial=elapsed;
- const preview=initial<15;
- if(preview){
-  courseAudio.dataset.track='';
-  courseAudio.src=packedFiles[track.file][0];
-  courseAudio.currentTime=initial||3;
-  courseAudio.volume=state.profile.volume??1;
-  courseAudio.play().catch(()=>{});
- }
- try{
-  const paths=(typeof packedFiles!=='undefined'&&packedFiles[track.file])||[track.file];
-  const parts=new Array(paths.length);
-  let next=0;
-  async function worker(){
-   while(next<paths.length){
-    const index=next++;
-    parts[index]=await fetchClip(paths[index],request.signal);
-   }
-  }
-  await Promise.all(Array.from({length:Math.min(4,paths.length)},worker));
-  if(loadingTrack!==request||current!==track)return;
-  if(preview&&!courseAudio.paused)elapsed=Math.max(initial||3,courseAudio.currentTime);
-  if(preview&&initial===0&&elapsed<3)elapsed=3;
-  loadingTrack=null;
-  const previous=loadedUrl;
-  loadedUrl=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}));
-  courseAudio.src=loadedUrl;courseAudio.dataset.track=track.id;
-  if(previous)URL.revokeObjectURL(previous);
-  start();
- }catch(error){
-  if(loadingTrack===request){pause();toast('网络连接中断，请点击播放重试')}
- }
-}
-courseAudio.ontimeupdate=()=>{if(loadingTrack&&!courseAudio.dataset.track&&!courseAudio.paused){elapsed=courseAudio.currentTime;update();return}if(!loadingTrack&&current?.id===courseAudio.dataset.track&&playing){elapsed=courseAudio.currentTime;update()}};
-courseAudio.onended=()=>{if(loadingTrack||current?.id!==courseAudio.dataset.track||!courseAudio.ended)return;complete();if(repeat){completionRecorded=false;elapsed=0;start()}};
+courseAudio.ontimeupdate=()=>{if(current?.id===courseAudio.dataset.track&&playing){elapsed=courseAudio.currentTime;update()}};
+courseAudio.onended=()=>{if(current?.id!==courseAudio.dataset.track||!courseAudio.ended)return;complete();if(repeat){completionRecorded=false;elapsed=0;start()}};
 courseAudio.onloadedmetadata=()=>{
  if(current?.file&&playing&&elapsed<3&&courseAudio.currentTime<3){
-  courseAudio.currentTime=current.id==='guided-1'?4:3;
+  courseAudio.currentTime=3.8;
  }
 };
 courseAudio.onwaiting=()=>{if(playing&&!courseAudio.ended)$('#player-phrase').textContent='正在缓冲…'};
 courseAudio.onplaying=()=>{if(playing)update()};
-courseAudio.onpause=()=>{if(playing&&!loadingTrack&&courseAudio.paused&&!courseAudio.ended&&current?.id===courseAudio.dataset.track){playing=false;remember();update()}};
-const basePause=pause;pause=function(){playRequest++;loadingTrack?.abort();loadingTrack=null;courseAudio.pause();basePause();if(noiseGain)noiseGain.gain.setTargetAtTime(0,audioContext.currentTime,.3);remember()};
+courseAudio.onpause=()=>{if(playing&&courseAudio.paused&&!courseAudio.ended&&current?.id===courseAudio.dataset.track){playing=false;remember();update()}};
+const basePause=pause;pause=function(){playRequest++;courseAudio.pause();basePause();if(noiseGain)noiseGain.gain.setTargetAtTime(0,audioContext.currentTime,.3);remember()};
 function complete(){if(completionRecorded)return;completionRecorded=true;state.sessions++;const log={id:cryptoId(),track:current.id,title:current.title,minutes:current.minutes,date:dateKey(),at:new Date().toISOString(),mood:''};state.logs.unshift(log);state.positions[current.id]=0;persist();render();if(!repeat){pause();state.positions[current.id]=0;persist();openModal('<div class="eyebrow">YOU SHOWED UP FOR YOURSELF</div><h2 id="dialog-title">练习完成</h2><p>练习已完成。此刻，比开始时感觉如何？</p><div class="completion-moods"><button data-complete-mood="轻松一点">轻松一点</button><button data-complete-mood="差不多">差不多</button><button data-complete-mood="有些起伏">有些起伏</button></div><button class="primary" id="finish-practice">结束练习</button>');$('#finish-practice').onclick=()=>{closeModal();closePlayer()};$$('[data-complete-mood]').forEach(b=>b.onclick=()=>{log.mood=b.dataset.completeMood;persist();render();$$('[data-complete-mood]').forEach(x=>x.classList.toggle('selected',x===b))});}}
 start=function(){if(!current)return;
  
  if(current.file){
   if(courseAudio.dataset.track!==current.id){
-   if(typeof packedFiles!=='undefined'&&packedFiles[current.file]){
-    if(!loadingTrack)bufferCourse(current);
-    return
-   }
    courseAudio.preload='auto';
-   courseAudio.src=current.file;courseAudio.dataset.track=current.id}
+   courseAudio.src=current.file+(location.protocol==='file:'?'':'?voice=dec11');courseAudio.dataset.track=current.id}
   if(elapsed>=current.minutes*60)elapsed=0;
   const silence=quietRanges[current.file.split('/').pop()]?.find(([a,b])=>elapsed>=a&&elapsed<b);
   if(silence&&courseAudio.currentTime===0)elapsed=silence[1];
   // The supplied recordings begin with three to four seconds of silence.
-  const introEnd=current.id==='guided-1'?4:3;
+  const introEnd=3.8;
   courseAudio.currentTime=elapsed===0?introEnd:elapsed;courseAudio.muted=!voiceOn;courseAudio.volume=state.profile.volume??1;
   const request=++playRequest;
   playing=true;update();
@@ -183,8 +124,8 @@ start=function(){if(!current)return;
   });return
  }
 if(elapsed>=current.minutes*60){elapsed=0;completionRecorded=false}playing=true;tickAnchor=Date.now();tickBase=elapsed;ambient();const resumeSeg=segment();if(voiceOn&&lastSegment===resumeSeg){const segCount=current.paragraphs.length,segDur=current.minutes*60/segCount,off=Math.max(0,Math.min(segDur,elapsed-resumeSeg*segDur));const clip0=AUDIO_SRC[current.id]&&AUDIO_SRC[current.id][resumeSeg];if(clip0||isAiPractice(current)){playVoiceSegment(resumeSeg,off,state.profile.rate,state.profile.volume);}else{speak();}}else{speak();}clearInterval(timer);timer=setInterval(()=>{elapsed=Math.min(current.minutes*60,tickBase+Math.floor((Date.now()-tickAnchor)/1000));if(elapsed>=current.minutes*60){complete();if(repeat){elapsed=0;tickBase=0;tickAnchor=Date.now();lastSegment=-1;completionRecorded=false;speak()}}else speak();if(playing&&state.profile.sound==='ocean'&&noiseGain)noiseGain.gain.setTargetAtTime(ambientOn?state.profile.ambientVolume*(.3+.2*Math.sin(Date.now()/3500)):0,audioContext.currentTime,.5);if(elapsed%5===0)remember();update()},1000);update();try{if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:current.title,artist:'栖心 Flow',album:sourceLabel(current)});navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',()=>pause());navigator.mediaSession.setActionHandler('seekbackward',()=>seek(elapsed-10));navigator.mediaSession.setActionHandler('seekforward',()=>seek(elapsed+10))}}catch{}};
-const baseSelect=select;select=function(p){if(!p)return;const position=state.positions[p.id]||0;completionRecorded=false;baseSelect(p);if(position>0&&position<p.minutes*60){elapsed=position;if(current.file&&(!loadingTrack||(!courseAudio.dataset.track&&position<15)))courseAudio.currentTime=position;else if(current.file&&loadingTrack)courseAudio.pause();tickBase=elapsed;tickAnchor=Date.now();lastSegment=-1;speak();update()}remember()};
-seek=function(n){if(!current)return;if(current.file){elapsed=Math.max(0,Math.min(current.minutes*60-1,n));if(loadingTrack)courseAudio.pause();else if(courseAudio.dataset.track===current.id)courseAudio.currentTime=elapsed;remember();update();return}elapsed=Math.min(current.minutes*60-1,Math.max(0,n));tickBase=elapsed;tickAnchor=Date.now();lastSegment=-1;if(playing)speak();remember();update()};
+const baseSelect=select;select=function(p){if(!p)return;const position=state.positions[p.id]||0;completionRecorded=false;baseSelect(p);if(position>0&&position<p.minutes*60){elapsed=position;if(current.file)courseAudio.currentTime=position;tickBase=elapsed;tickAnchor=Date.now();lastSegment=-1;speak();update()}remember()};
+seek=function(n){if(!current)return;if(current.file){elapsed=Math.max(0,Math.min(current.minutes*60-1,n));if(courseAudio.dataset.track===current.id)courseAudio.currentTime=elapsed;remember();update();return}elapsed=Math.min(current.minutes*60-1,Math.max(0,n));tickBase=elapsed;tickAnchor=Date.now();lastSegment=-1;if(playing)speak();remember();update()};
 $('#ambient-toggle').onclick=()=>{ambientOn=!ambientOn;$('#ambient-toggle').setAttribute('aria-pressed',ambientOn);$('#ambient-toggle').style.opacity=ambientOn?'1':'.5';if(playing)ambient()};
 function cancelSleep(){clearInterval(sleepInterval);sleepInterval=null;sleepDeadline=0;$('#sleep-timer').textContent='定时关闭';update()}
 $('#sleep-timer').onclick=()=>{openModal('<div class="eyebrow">REST WITHOUT WATCHING THE CLOCK</div><h2 id="dialog-title">让声音，按时停下来。</h2><p>到时会暂停人声和底音。浏览器被系统挂起时，停止时机取决于系统调度。</p><div class="timer-options">'+[1,5,10,15,30,60].map(m=>`<button class="pill-btn" data-sleep-minutes="${m}">${m} 分钟</button>`).join('')+'</div><button class="primary" id="cancel-sleep">取消定时</button>');$('#cancel-sleep').onclick=()=>{cancelSleep();closeModal();toast('定时关闭已取消')};$$('[data-sleep-minutes]').forEach(b=>b.onclick=()=>{cancelSleep();const m=Number(b.dataset.sleepMinutes);sleepDeadline=Date.now()+m*60000;$('#sleep-timer').textContent=m+' 分钟后关闭';sleepInterval=setInterval(()=>{if(Date.now()>=sleepDeadline){pause();cancelSleep();toast('定时结束，声音已暂停')}else update()},1000);closeModal();toast('已设置 '+m+' 分钟后暂停')})};
