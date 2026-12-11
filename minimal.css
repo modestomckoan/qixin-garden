@@ -88,3 +88,11 @@ body #home-cards .play-card{height:30px;width:30px;font-size:12px}
  }
 }
 
+#view-explore #course-rows .course-line>span{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+#view-explore #course-rows .course-line small{display:block;color:#738075;font-size:12px;font-weight:400;line-height:1.35;margin:0;letter-spacing:.03em}
+#view-explore #course-rows .course-line img{border-radius:13px;object-fit:cover}
+@media(max-width:600px){
+ #view-explore #course-rows .course-line{grid-template-columns:50px minmax(0,1fr);gap:10px;min-height:74px}
+ #view-explore #course-rows .course-line img{width:50px;height:50px}
+ #view-explore #course-rows .course-line b{font-size:16px!important}
+}

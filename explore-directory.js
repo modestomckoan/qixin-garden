@@ -2,25 +2,25 @@
  const main=document.querySelector('#explore-main'),garden=document.querySelector('#garden-view');
  const categories=document.querySelector('#course-categories'),rows=document.querySelector('#course-rows');
  const groups={sleep:'睡前',night:'睡前',focus:'专注',rest:'放松',kind:'自我关怀',morning:'晨间'};
- const art={sleep:2,night:1,focus:3,rest:6,kind:5,morning:7};
+ const art={rest:16,sleep:17,kind:18,focus:19,morning:20,night:21};
  const recordedGroups=['自我关怀','睡前安心','找回专注','减轻压力','慢慢成长'];
  Object.assign(groups,{sleep:'睡前安心',night:'睡前安心',focus:'找回专注',rest:'减轻压力'});
- function openRecording(group,minutes,index){
-  select(find('guided-'+index));
+ function addCourse(track,title,cover){
+  const button=document.createElement('button');
+  button.className='course-line';
+  button.innerHTML='<img alt="" src="assets/courses/'+cover+'.webp"><span><b>'+esc(title)+'</b><small>'+track.minutes+' 分钟</small></span>';
+  button.onclick=()=>select(track);
+  rows.append(button);
  }
  function courses(category){
   for(const button of categories.children)button.setAttribute('aria-pressed',String(button.textContent===category));
   rows.replaceChildren();
   recordedGroups.forEach((group,g)=>{
    if(category!=='全部'&&category!==group)return;
-   [5,10,15].forEach((minutes,i)=>{
-    const b=document.createElement('button');b.className='course-line';
-    b.innerHTML='<img alt="" src="assets/quiet/scene-'+[5,2,3,6,7][g]+'.webp"><span><b>'+group+' <span style="white-space:nowrap">'+minutes+'分钟</span></b></span>';
-    b.onclick=()=>openRecording(group,minutes,g*3+i+1);rows.append(b);
-   });
+   for(let index=g*3+1;index<=g*3+3;index++)addCourse(find('guided-'+index),group,index);
   });
   for(const p of practices.filter(p=>category==='全部'||groups[p.id]===category)){
-   const b=document.createElement('button');b.className='course-line';b.innerHTML='<img alt="" src="assets/quiet/scene-'+(art[p.id]||1)+'.webp"><span><b>'+esc(p.title)+' · '+p.minutes+' 分钟</b></span>';b.onclick=()=>select(p);rows.append(b);
+   addCourse(p,p.title,art[p.id]);
   }
  }
  for(const name of ['全部',...new Set([...recordedGroups,...practices.map(p=>groups[p.id]||'其他')])]){const b=document.createElement('button');b.textContent=name;b.onclick=()=>courses(name);categories.append(b)}
