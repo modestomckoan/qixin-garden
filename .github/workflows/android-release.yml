@@ -1,0 +1,29 @@
+name: Publish Android 1.2
+on:
+  push:
+    branches: [android-release-12]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify signed package
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,base64,zlib,hashlib
+          apk=pathlib.Path('Qixin-Flow-1.2.apk')
+          with apk.open('wb') as out:
+              for prefix,name,compression in json.load(open('android-package.json')):
+                  out.write(base64.b64decode(prefix))
+                  if name:
+                      data=pathlib.Path(name).read_bytes()
+                      out.write(zlib.compress(data)[2:-4] if compression else data)
+          assert hashlib.sha256(apk.read_bytes()).hexdigest()=='583fe48405065433530cd3e663477632fd9c9b83c9f1218e89d91ec9d09d362a'
+          PY
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create android-v1.2 Qixin-Flow-1.2.apk --target "$GITHUB_SHA" --title "栖心 Flow 安卓版 1.2" --notes "21 节新版离线课程，Android 8.0 及以上。"
