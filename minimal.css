@@ -96,3 +96,5 @@ body #home-cards .play-card{height:30px;width:30px;font-size:12px}
  #view-explore #course-rows .course-line img{width:50px;height:50px}
  #view-explore #course-rows .course-line b{font-size:16px!important}
 }
+
+#full-player #player-bg{inset:-14px;filter:blur(6px);opacity:.78;background-repeat:no-repeat}

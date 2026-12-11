@@ -3,12 +3,14 @@
  const categories=document.querySelector('#course-categories'),rows=document.querySelector('#course-rows');
  const groups={sleep:'睡前',night:'睡前',focus:'专注',rest:'放松',kind:'自我关怀',morning:'晨间'};
  const art={rest:16,sleep:17,kind:18,focus:19,morning:20,night:21};
+ const extraPhotos={body:'waves',commute:'boat',boundaries:'forest-rain',exam:'stream',gratitude:'birds',reset:'wind',lonely:'forest-stream','slow-night':'night'};
  const recordedGroups=['自我关怀','睡前安心','找回专注','减轻压力','慢慢成长'];
  Object.assign(groups,{sleep:'睡前安心',night:'睡前安心',focus:'找回专注',rest:'减轻压力'});
  function addCourse(track,title,cover){
   const button=document.createElement('button');
   button.className='course-line';
-  button.innerHTML='<img alt="" src="assets/courses/'+cover+'.webp?v=photo15"><span><b>'+esc(title)+'</b><small>'+track.minutes+' 分钟</small></span>';
+  track.coverUrl=cover?'assets/courses/'+cover+'.webp?v=photo15':'assets/garden/'+extraPhotos[track.id]+'.webp';
+  button.innerHTML='<img alt="" src="'+track.coverUrl+'"><span><b>'+esc(title)+'</b><small>'+track.minutes+' 分钟</small></span>';
   button.onclick=()=>select(track);
   rows.append(button);
  }

@@ -1,6 +1,7 @@
 (()=>{
 const covers={rest:'forest-stream',sleep:'night',kind:'birds',focus:'stream',morning:'wind',night:'boat',body:'waves',commute:'cafe',boundaries:'forest-rain',exam:'rain',gratitude:'fire',reset:'heavy-rain',lonely:'crackle-fire','slow-night':'thunder-rain'};
 function imageFor(p){
+ if(p.coverUrl)return p.coverUrl;
  const scene=covers[p.id]||['forest-stream','night','waves'][Number(p.art)||0]||'wind';
  return 'assets/garden/'+scene+'.webp';
 }
