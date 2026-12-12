@@ -15,18 +15,61 @@ const brush=Array.from({length:115},()=>({x:3+random()*3,z:-4+random()*4,h:.3+ra
 const waterSurface=document.createElement('canvas'),gl=waterSurface.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true});
 let waterProgram;
 if(gl){
- const frag=`precision mediump float;
+ const frag=`precision highp float;
  uniform vec2 size;uniform vec2 eye;uniform float altitude;uniform float heading,time,lens,level;uniform vec3 wake[16];
  float sea(vec2 p){
   return sin(p.x*.86+p.y*1.45+time*1.7+.6*sin(p.y*.67))*.48+
    sin(p.x*2.1-p.y*2.9+time*1.15+.7*sin(p.x*.8))*.28+
    sin(p.y*5.8+p.x*.9+time*2.4)*.14+sin(p.y*10.1+p.x*2.5-time*3.)*.07;
  }
+ float grain(vec2 p){
+  return fract(sin(dot(mod(p,1024.),vec2(41.31,289.17)))*4375.545);
+ }
+ float field(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(grain(i),grain(i+vec2(1.,0.)),f.x),mix(grain(i+vec2(0.,1.)),grain(i+1.),f.x),f.y);
+ }
+ float detail(vec2 p){
+  return .55*field(p)+.27*field(p*2.13)+.13*field(p*4.7)+.05*field(p*11.);
+ }
+ float caustic(vec2 p){
+  vec2 q=p;
+  for(int j=0;j<3;j++){
+   q=mat2(.8,.6,-.6,.8)*q*1.32+sin(q.yx*1.45+time*.51);
+  }
+  return pow(max(0.,1.-abs(sin(q.x)+cos(q.y))*.85),7.);
+ }
+ vec3 reef(vec2 uv){
+  float y=uv.y-.57;
+  float x=(uv.x-.5)*size.x/size.y;
+  vec2 ray=mat2(cos(heading),-sin(heading),sin(heading),cos(heading))*vec2(x/lens,1.);
+  float dist=(y>0.?-altitude:14.+altitude)*lens/max(.035,abs(y));
+  vec2 point=eye+ray*dist;
+  float t=time*.13;
+  float shaft=x+y*.47+heading*.7;
+  float rays=detail(vec2(shaft*14.,t))*.75+field(vec2(shaft*108.,t))*.25;
+  vec3 fog=mix(vec3(.018,.135,.185),vec3(.055,.48,.54),smoothstep(-.56,.42,y));
+  float light=exp(-4.*length(vec2(x-.14,y-.46)));
+  fog+=vec3(.43,.62,.51)*light+vec3(.15,.32,.28)*rays*rays*uv.y;
+  float foam=detail(point*1.4+vec2(t,-t));
+  if(y>0.){
+   float shimmer=detail(point*vec2(1.8,3.8)+foam*2.-t);
+   return fog+vec3(.68,.87,.78)*(shimmer*.54+smoothstep(.56,.8,shimmer))*smoothstep(.12,.5,y)*(.48+light);
+  }
+  float sand=detail(point*.53);
+  float ripple=.5+.5*sin(point.y*9.+point.x*3.+sand*15.);
+  float sparkle=caustic(point*.85+foam*.55);
+  vec3 bottom=mix(vec3(.035,.18,.18),vec3(.51,.64,.49),sand*sand+.15*foam+.09*ripple);
+  bottom+=vec3(.27,.39,.28)*sparkle*(.24+sand);
+  return mix(fog,bottom,exp(-.056*dist));
+ }
  void main(){vec2 uv=gl_FragCoord.xy/size;
+ if(altitude<0.){gl_FragColor=vec4(reef(uv),1.);return;}
  float dy=(1.-uv.y-level);if(dy<=.005){gl_FragColor=vec4(0.);return;}
  float d=altitude*lens/dy;float side=(uv.x-.5)*d*size.x/size.y/lens;
  vec2 p=eye+vec2(d*sin(heading)+side*cos(heading),d*cos(heading)-side*sin(heading));
- float fade=smoothstep(.015,.16,dy);float n=sea(p+vec2(.6*sin(p.y*.48+time*.27),.25*sin(p.x*.8)));
+ p/=max(1.,altitude*.24);float fade=smoothstep(.015,.16,dy);float n=sea(p+vec2(.6*sin(p.y*.48+time*.27),.25*sin(p.x*.8)));
  float displacement=0.;
  for(int i=0;i<16;i++){float age=wake[i].z;
  if(age>=0.&&age<2.8){float edge=length(p-wake[i].xy)-age*1.6;
@@ -41,11 +84,11 @@ if(gl){
  if(gl.getProgramParameter(prog,gl.LINK_STATUS)){waterProgram=prog;gl.useProgram(prog);const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(prog,'pt');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0)}
 }
 function waterTexture(){
- if(!waterProgram||heightNow>30)return;
+ if(!waterProgram)return;
  const scale=Math.min(.75,800/w);
  if(waterSurface.width!==Math.round(w*scale)||waterSurface.height!==Math.round(h*scale)){waterSurface.width=Math.round(w*scale);waterSurface.height=Math.round(h*scale);gl.viewport(0,0,waterSurface.width,waterSurface.height)}
  const loc=name=>gl.getUniformLocation(waterProgram,name);
- gl.uniform2f(loc('size'),waterSurface.width,waterSurface.height);gl.uniform2f(loc('eye'),px,pz);gl.uniform1f(loc('altitude'),heightNow);gl.uniform1f(loc('time'),clock%1000);gl.uniform1f(loc('heading'),yaw);gl.uniform1f(loc('lens'),focal/h);gl.uniform1f(loc('level'),horizon/h);const wake=new Float32Array(48);for(let j=0;j<16;j++){const wave=waves[waves.length-1-j];wake.set(wave?[wave.x,wave.z,clock-wave.at]:[0,0,-1],j*3)}gl.uniform3fv(loc('wake[0]'),wake);gl.drawArrays(gl.TRIANGLES,0,3);ctx.save();ctx.globalAlpha=Math.min(1,(30-heightNow)/25);ctx.drawImage(waterSurface,0,0,w,h);ctx.restore()
+ gl.uniform2f(loc('size'),waterSurface.width,waterSurface.height);gl.uniform2f(loc('eye'),px,pz);gl.uniform1f(loc('altitude'),heightNow);gl.uniform1f(loc('time'),clock%1000);gl.uniform1f(loc('heading'),yaw);gl.uniform1f(loc('lens'),focal/h);gl.uniform1f(loc('level'),horizon/h);const wake=new Float32Array(48);for(let j=0;j<16;j++){const wave=waves[waves.length-1-j];wake.set(wave?[wave.x,wave.z,clock-wave.at]:[0,0,-1],j*3)}gl.uniform3fv(loc('wake[0]'),wake);gl.drawArrays(gl.TRIANGLES,0,3);ctx.save();ctx.globalAlpha=heightNow<0?1:Math.min(1,8/heightNow);ctx.drawImage(waterSurface,0,0,w,h);ctx.restore()
 }
 const waves=[],keys=new Set();let land=[];
 function resize(){w=canvas.clientWidth;h=canvas.clientHeight;const ratio=Math.min(devicePixelRatio,1.6);canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);horizon=h*.43;focal=Math.max(w*.62,h*.68)}
@@ -138,7 +181,7 @@ function drawIsland(isle,reflected){
   }
   const b=project(item.x,item.z,item.y*sy);if(!b)continue;
   if(item.height){
-   const height=item.height*b.s,width=height*.58;
+   const height=item.height*b.s*(1-.3*Math.max(0,heightNow-4)/44),width=item.height*b.s*.58;
    ctx.save();ctx.translate(b.x,b.y);ctx.scale(1,sy);ctx.drawImage(forestAtlas[item.atlas],-width/2,-height,width,height);ctx.restore()
   }else{
    const size=b.s*item.size,tex=boulders[item.variant];
@@ -171,8 +214,8 @@ function drawVista(){
  for(let y=0;y<h-horizon;){
   const f=y/(h-horizon),row=1+Math.floor(f*3);
   const wave=Math.sin(y*.27+clock*1.4)+.65*Math.sin(y*.9-clock*2.1);
-  const bend=wave*(.5+f*4),v=Math.max(0,Math.min(height-2,height-2-y*.67+wave*(.8+6*f)));
-  ctx.globalAlpha=.85-.59*f;ctx.drawImage(vista,0,v,width,1,-4+bend,horizon+y,width+8,row+.3);y+=row
+  const bend=wave*(.5+f*4),v=Math.max(0,Math.min(height-2,height-2-y*Math.min(.67,(height-3)/(h-horizon))+wave*(.8+6*f)));
+  ctx.globalAlpha=.85-.59*f;ctx.drawImage(vista,0,v,width,1,-4+bend,horizon+y,width+8,row+1.2);y+=row
  }
  ctx.globalAlpha=1
 }
@@ -195,7 +238,7 @@ function skyLife(){
  const air=Math.max(0,(heightNow-3.6)/44.4);
  if(!air)return;
  ctx.save();
- ctx.globalAlpha=air*.46;
+ ctx.globalAlpha=air*.25;
  ctx.drawImage(cloudTexture,-w+((clock*8+yaw*150)%(w*2)+w*2)%(w*2)-w,horizon-h*.11,2*w,h*.36);
  ctx.drawImage(cloudTexture,((clock*8+yaw*150)%(w*2)+w*2)%(w*2),horizon-h*.11,2*w,h*.36);
  ctx.globalAlpha=air;
@@ -217,13 +260,14 @@ function underwater(){
  const deep=Math.min(1,Math.abs(heightNow)/9);
  const tone=gradient(0,h,[[0,'#92e1d2'],[.22,'#287f89'],[.65,'#104659'],[1,'#06263a']]);
  ctx.fillStyle=tone;ctx.fillRect(0,0,w,h);
+ waterTexture();
  ctx.save();
- ctx.globalCompositeOperation='screen';
- for(let i=0;i<19;i++){
-  const x=((i*117-yaw*160+Math.sin(clock*.4+i)*14)%(w*1.6)+w*1.6)%(w*1.6);
-  const beam=gradient(0,h*.86,[[0,'#d0ffe810'],[1,'#aaffff00']]);
-  ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+4+i%12,0);
-  ctx.lineTo(x-h*.38+45,h);ctx.lineTo(x-h*.38-40,h);ctx.fill();
+ for(let i=0;i<200;i++){
+  const u=hash(i,9),v=hash(i,12);
+  const x=((u*w+Math.sin(clock*.22+i)*7-yaw*focal-px*3)%w+w)%w;
+  const y=((v*h-clock*(2+u*6)+pz*2)%h+h)%h;
+  ctx.fillStyle='rgba(214,255,234,'+(.08+.34*u)+')';
+  ctx.beginPath();ctx.arc(x,y,.25+u*.92,0,Math.PI*2);ctx.fill();
  }
  ctx.restore();
  const bed=(x,z)=>-14+Math.sin(x*.4+z*.23)*.6+Math.sin(z*.52)*.38;
@@ -250,26 +294,32 @@ function underwater(){
   ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.s,p.s);
   ctx.globalAlpha=Math.min(1,Math.max(0,1-focal/p.s/48)*1.4);
   if(p.type==='grass'){
-   const pool=ctx.createRadialGradient(0,0,.1,0,0,3.6);
-   pool.addColorStop(0,'#437775');pool.addColorStop(1,'#16495600');
-   ctx.fillStyle=pool;ctx.fillRect(-4,-4,8,8);
-
-   for(let j=-4;j<=4;j++){
-    const size=.6+p.id*2+Math.sin(j*6.8)*.5, lean=.35*Math.sin(clock*.8+p.id*8+j*.25)+j*.13;
+   const rock=boulders[Number(p.id>.65)];
+   const radius=.32+hash(p.id,11)*1.24;
+   ctx.save();
+   ctx.scale(radius,radius);
+   ctx.fillStyle='#04232f55';ctx.beginPath();ctx.ellipse(0,0,1.35,.22,0,0,Math.PI*2);ctx.fill();
+   ctx.restore();
+   for(let j=-6;j<=6;j++){
+    const size=.6+p.id*2+Math.sin(j*13.7+p.id*33)*.44, lean=.35*Math.sin(clock*.8+p.id*8+j*.25)+j*.09+Math.sin(j*34+p.id*9)*.32;
     ctx.beginPath();ctx.moveTo(j*.09,0);ctx.quadraticCurveTo(j*.1,-size*.55,lean,-size);
     ctx.quadraticCurveTo(j*.1+.16,-size*.6,j*.09+.1,0);
-    ctx.fillStyle=j%2?'#125359':'#267975';ctx.fill();
+    ctx.fillStyle=gradient(-size,0,[[0,j%2?'#649574':'#458675'],[1,'#0a3641']]);ctx.fill();
    }
-   const stone=gradient(-.54,0,[[0,'#477e79'],[1,'#0b3441']]);
-   ctx.fillStyle=stone;ctx.beginPath();ctx.moveTo(-1,0);
-   ctx.bezierCurveTo(-.7,-p.id,.3,-.15-p.id,.85,0);ctx.quadraticCurveTo(0,.2,-1,0);ctx.fill();
+   if(rock.naturalWidth&&hash(p.id,32)>.44){
+    ctx.scale(hash(p.id,13)>.46?-1:1,.55+.95*hash(p.id,19));
+    ctx.globalAlpha*=.78;
+    ctx.drawImage(rock,-radius,-radius*.82,2*radius,radius);
+   }
   }else if(p.type==='fish'){
    const tail=.15*Math.sin(clock*5+p.id);
    ctx.scale(Math.cos(p.id*.01+clock*.08-yaw)>0?1:-1,1);
    ctx.fillStyle=p.id%3?'#75bcb0':'#e6bf83';
    ctx.beginPath();ctx.moveTo(-.35,0);ctx.lineTo(-.62+tail,-.17);ctx.lineTo(-.62+tail,.17);ctx.fill();
    ctx.fillStyle=gradient(-.16,.18,[[0,'#165567'],[.55,ctx.fillStyle],[1,'#ecffe8']]);
-   ctx.beginPath();ctx.ellipse(0,0,.42,.16,0,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.moveTo(-.42,0);ctx.bezierCurveTo(-.12,-.16,.17,-.25,.42,-.01);ctx.quadraticCurveTo(.18,.23,-.42,0);ctx.fill();
+   ctx.fillStyle='#184a5499';ctx.beginPath();ctx.moveTo(.12,.01);ctx.lineTo(-.07,.16);ctx.lineTo(-.04,.02);ctx.fill();
+   ctx.strokeStyle='#caebdc88';ctx.lineWidth=.009;ctx.beginPath();ctx.moveTo(.18,-.1);ctx.quadraticCurveTo(.09,0,.18,.08);ctx.stroke();
    ctx.fillStyle='#143342';ctx.beginPath();ctx.arc(.26,-.03,.027,0,Math.PI*2);ctx.fill();
   }else{
    ctx.strokeStyle='#cafff989';ctx.lineWidth=.009;ctx.beginPath();ctx.arc(0,0,.012+p.id*.04,0,Math.PI*2);ctx.stroke();

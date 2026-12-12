@@ -3,3 +3,8 @@
 nav{display:grid;gap:4px;pointer-events:auto;padding:5px;border-radius:26px;background:#102e3c66;backdrop-filter:blur(14px)}
 nav button{border:0;background:transparent;width:64px;height:40px;font:14px system-ui;border-radius:22px}
 nav button[aria-pressed=true]{background:#fffef0;color:#17434b}
+
+header a,#pad button,nav{background:rgba(15,39,44,.36);backdrop-filter:blur(16px);border:1px solid #fff4;box-shadow:0 4px 16px #09232812}
+header{gap:12px}h1{font:500 21px/1.45 system-ui;letter-spacing:.06em}small{font-size:11px}
+#pad{gap:5px}#pad button{font:20px system-ui}
+nav{border-radius:24px;padding:4px}nav button{font-size:13px;width:60px}
