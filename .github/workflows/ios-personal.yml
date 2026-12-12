@@ -1,0 +1,32 @@
+name: Build iPhone IPA
+on:
+  push:
+    branches: [ios-download-quotes13]
+permissions:
+  contents: write
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble offline recordings
+        run: |
+          mkdir -p ios/guided
+          cp assets/guided/*.mp3 ios/guided/
+      - name: Compile
+        run: |
+          xcodebuild -project ios/Qixin.xcodeproj -target Qixin -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CONFIGURATION_BUILD_DIR="$PWD/Payload" build
+          test -x Payload/Qixin.app/Qixin
+          mv Payload/Qixin.app/guided "$RUNNER_TEMP/guided"
+          cp -R assets *.js *.html *.webmanifest Payload/Qixin.app/
+          for item in css explore *.css *.png *.svg; do if [ -e "$item" ]; then cp -R "$item" Payload/Qixin.app/; fi; done
+          grep -q 'quotes19' Payload/Qixin.app/index.html
+          test "$(find Payload/Qixin.app/assets/guided -name '*.mp3' | wc -l)" -eq 21
+          zip -qry Qixin-Flow-1.3.ipa Payload
+          unzip -tq Qixin-Flow-1.3.ipa
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create ios-quotes13 Qixin-Flow-1.3.ipa --target "$GITHUB_SHA" --prerelease --title "栖心 Flow iOS · 未签名" --notes "含 21 节离线课程，下载后需个人签名才能安装。"
