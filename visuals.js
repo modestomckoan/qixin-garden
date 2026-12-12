@@ -13,7 +13,7 @@ const second=backCard('deck-second'),third=backCard('deck-third');
 deck.insertAdjacentHTML('afterend','<div class="deck-caption"><span>← 左右滑动，收下一句温柔 →</span><span id="affirm-index" role="status" aria-live="polite"></span></div>');
 let busy=false,pointer=null,startX=0,startY=0,startAt=0,dx=0,horizontal=false,finishTimer;
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
-function refreshDeck(){second.querySelector('blockquote').textContent=quotes[(qi+1)%quotes.length];third.querySelector('blockquote').textContent=quotes[(qi+2)%quotes.length];$('#affirm-index').textContent=(qi+1)+' / '+quotes.length;}
+function refreshDeck(){renderPoem(second.querySelector('blockquote'),quotes[(qi+1)%quotes.length]);renderPoem(third.querySelector('blockquote'),quotes[(qi+2)%quotes.length]);$('#affirm-index').textContent=(qi+1)+' / '+quotes.length;}
 const renderBefore=render;render=function(){renderBefore();refreshDeck()};
 function clearDrag(){front.classList.remove('dragging');front.style.removeProperty('transform');front.style.removeProperty('opacity');deck.classList.remove('deck-moving');dx=0;pointer=null;horizontal=false}
 function swap(direction){if(busy)return;busy=true;front.classList.remove('dragging');deck.classList.add('deck-moving');const travel=Math.max(deck.offsetWidth*1.35,440);const sign=direction>0?-1:1;
