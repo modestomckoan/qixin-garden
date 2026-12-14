@@ -7,7 +7,7 @@ const section=document.createElement('section');section.id='view-community';sect
 
 <div class="community-layout"><div class="community-main"><div class="community-toolbar" id="community-toolbar"><div class="community-feed-tabs" role="tablist" aria-label="社区内容"><button data-feed="following" role="tab" aria-selected="false">关注</button><button class="active" data-feed="discover" role="tab" aria-selected="true">发现</button><button data-feed="checkin" role="tab" aria-selected="false">打卡</button></div><label class="community-search"><span>⌕</span><input id="community-search" placeholder="搜感受、话题或伙伴" aria-label="搜索社区"></label><button class="primary compose-desktop" data-compose>＋ 发布</button></div>
 <div class="community-topics" id="topic-pills"></div><div class="feed-status" id="feed-status" role="status"></div><div class="community-feed" id="community-feed"></div><div class="community-end">一屏生活，一点共鸣。<span>慢慢看，不用赶。</span></div></div>
-</div><button class="community-fab" data-compose aria-label="发布一篇社区笔记">＋</button>`;
+</div><button class="community-fab" data-compose aria-label="发布一篇社区笔记">＋ 发布</button>`;
 $('#view-affirm').before(section);
 const seed=[
 {id:'p1',author:'小满慢慢来',uid:'u1',initial:'满',tone:'sage',art:0,shape:'tall',title:'把手机放远一点，原来五分钟可以这么长。',text:'今天下班后没有马上刷手机，坐在窗边听完了一段五分钟的引导。\n\n中间还是走神了好几次，但这一次没有责怪自己。听到「再回来就好」的时候，真的松了一口气。\n\n原来练习不是一直专注，而是一次次发现自己走远，再温柔地回来。',topic:'我的安静角落',likes:128,kind:'photo',date:'示例 · 今天',comments:[{name:'晚风有信',text:'「再回来就好」，我也想把这句话送给自己。'},{name:'听雨的小树',text:'窗边这个角落看着就很安静。'}]},
@@ -92,7 +92,46 @@ function appendNote(reader,p){
 const baseModal=openModal;openModal=function(html){$('.modal').classList.remove('community-detail-modal');baseModal(html)};
 function author(uid){const p=posts().find(p=>p.uid===uid);if(!p)return;openModal(`<div class="community-profile-card">${avatar(p)}<h2 id="dialog-title">${esc(p.author)}</h2><p>${uid==='me'?'我的分享与同频片刻':'在自己的节奏里，记录一点真实的生活。'}</p><span class="status">${uid==='me'?'本机个人主页':'演示用户 · 非真实账号'}</span></div><div class="profile-posts">${posts().filter(x=>x.uid===uid).map(x=>`<button data-open-profile-post="${x.id}">${esc(x.title)}<span>↗</span></button>`).join('')}</div>${uid!=='me'?`<button class="primary" id="profile-follow">${cs.followed.includes(uid)?'取消关注':'＋ 关注这位伙伴'}</button>`:''}`);if(uid!=='me')$('#profile-follow').onclick=()=>{follow(uid);author(uid)}}
 function myCommunity(){openModal(`<button type="button" class="personal-avatar-edit" onclick="document.getElementById('personal-avatar-file').click()"><span class="community-avatar">${avatarImage()||'我'}</span><span>${avatarImage()?'更换头像':'设置头像'}</span></button><input type="file" id="personal-avatar-file" hidden accept="image/jpeg,image/png,image/webp"><h2 id="dialog-title">我与同频的片刻。</h2><div class="community-mini-stats"><span><b>${cs.posts.length}</b>我的分享</span><span><b>${cs.saved.length}</b>收藏笔记</span><span><b>${cs.followed.length}</b>关注伙伴</span></div><h3 class="preview-list-title">我的分享</h3><div class="profile-posts">${cs.posts.map(p=>`<button data-open-profile-post="${p.id}">${esc(p.title)}<span>↗</span></button>`).join('')||'<p>还没有分享。记录一个真实的小片刻吧。</p>'}</div><h3 class="preview-list-title">我的收藏</h3><div class="profile-posts">${posts().filter(p=>cs.saved.includes(p.id)).map(p=>`<button data-open-profile-post="${p.id}">${esc(p.title)}<span>↗</span></button>`).join('')||'<p>遇到喜欢的内容，点一下收藏。</p>'}</div><button class="primary" data-compose>＋ 发布</button><p class="local-preview-note">所有记录只在此浏览器中保存。</p>`)}
-function composer(checkin=false){let image=null;openModal(`<div class="eyebrow">${checkin?'A LITTLE MOMENT WORTH KEEPING':'SHARE A REAL MOMENT'}</div><h2 id="dialog-title">${checkin?'把这一次回来，记下来。':'不必精彩，真实就很好。'}</h2><p>${checkin?'记录自己刚完成的一次练习，按实际体验填写。':'分享一个安静角落、一点练习感受，或一句想对自己说的话。'}</p><form id="community-compose"><label for="post-title">给这个片刻起个名字</label><input id="post-title" required maxlength="45" placeholder="今天，我给自己留了五分钟"><label for="post-text">你想分享什么？</label><textarea id="post-text" maxlength="1500" required placeholder="从自己的感受出发，不需要给别人标准答案。"></textarea>${checkin?'<label for="post-minutes">这次练习了多久？</label><select id="post-minutes"><option value="3">3 分钟</option><option value="5" selected>5 分钟</option><option value="10">10 分钟</option><option value="15">15 分钟</option></select>':''}<label for="post-topic">给分享一个小话题</label><select id="post-topic">${['我的安静角落','睡前五分钟','与情绪相处','新手练习室','微小的好'].map(t=>`<option${checkin&&t==='新手练习室'?' selected':''}>${t}</option>`).join('')}</select>${!checkin?'<label>选一个封面，或上传自己的照片</label><div class="cover-picker">'+[0,2,4,11].map((n,i)=>`<button type="button" class="pick-cover ${i===0?'selected':''}" data-pick-cover="${n}" style="background-image:url('${CARD_IMAGES[n]}')" aria-label="选择封面 ${i+1}"></button>`).join('')+'<label class="upload-cover" for="post-image">＋<input id="post-image" type="file" accept="image/jpeg,image/png,image/webp" hidden></label></div><p class="local-preview-note">照片仅用于本机预览，支持 JPG/PNG/WebP，最大 2 MB。</p>':''}<div class="status" style="margin-top:18px">概念预览：内容只保存到此浏览器，不会发布到公共社区。</div><button class="primary" type="submit">${checkin?'保存本次打卡':'保存到社区预览'} ↗</button></form>`);let selectedArt=0;$$('[data-pick-cover]').forEach(b=>b.onclick=()=>{selectedArt=Number(b.dataset.pickCover);image=null;$$('[data-pick-cover]').forEach(x=>x.classList.toggle('selected',x===b))});if($('#post-image'))$('#post-image').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>2*1024*1024){toast('请选择不超过 2 MB 的 JPG、PNG 或 WebP 图片');return}const reader=new FileReader();reader.onload=()=>{image=reader.result;$$('[data-pick-cover]').forEach(x=>x.classList.remove('selected'));$('.upload-cover').style.backgroundImage=`url('${image}')`;$('.upload-cover').classList.add('has-image')};reader.readAsDataURL(f)};$('#community-compose').onsubmit=e=>{e.preventDefault();const title=$('#post-title').value.trim(),text=$('#post-text').value.trim();if(!title||!text)return;const id='local-'+Date.now();const p={id,uid:'me',author:'我',initial:'我',tone:'sage',title,text,topic:$('#post-topic').value,kind:checkin?'checkin':'photo',art:selectedArt,image,shape:'medium',likes:0,comments:[],minutes:checkin?Number($('#post-minutes').value):undefined,date:'本机预览 · 刚刚'};cs.posts.unshift(p);if(checkin)cs.checkins.push({day:key(),minutes:p.minutes});persistCommunity();feed='discover';topic='全部';query='';$('#community-search').value='';renderCommunity();closeModal();go('community');toast(checkin?'这一段练习，已经被记住':'分享已保存到本机预览')};}
+function composer(checkin=false){
+ openModal(`<form id="community-compose">
+ <div class="post-bar"><h2 id="dialog-title">${checkin?'练习打卡':'新笔记'}</h2><button type="submit" id="send-note">发布</button></div>
+ <label id="add-photo"><span>＋</span>添加照片<input type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+ <input id="post-title" maxlength="45" placeholder="填写标题（选填）">
+ <textarea id="post-text" required maxlength="1500" placeholder="分享此刻的感受…"></textarea>
+ <div class="post-meta"><select aria-label="话题" id="post-topic">${['日常','我的安静角落','睡前五分钟','与情绪相处','新手练习室','微小的好'].map(t=>'<option># '+t+'</option>').join('')}</select>
+ ${checkin?'<select id="post-minutes" aria-label="时长"><option>3 分钟</option><option selected>5 分钟</option><option>10 分钟</option><option>15 分钟</option></select>':''}</div>
+ <small id="publish-status" role="status">仅自己可见 · 保存在本机</small></form>`);
+ const form=$('#community-compose'),send=$('#send-note'),tip=$('#publish-status'),photo=$('#add-photo');
+ let image=null;
+ photo.querySelector('input').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  send.disabled=true;
+  try{
+   if(file.size>10485760)throw Error();
+   const bitmap=await createImageBitmap(file);
+   const c=document.createElement('canvas'),r=Math.min(1,720/Math.max(bitmap.width,bitmap.height));
+   c.width=bitmap.width*r;c.height=bitmap.height*r;c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();
+   image=c.toDataURL('image/jpeg',.78);photo.style.backgroundImage='url('+image+')';photo.classList.add('loaded');
+   tip.textContent='仅自己可见 · 保存在本机';
+  }catch{tip.textContent='请选取 10 MB 以内的有效图片'}
+  finally{send.disabled=false}
+ };
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const text=$('#post-text').value.trim();if(!text||send.disabled)return;
+  const minutes=checkin?parseInt($('#post-minutes').value):0;
+
+  const title=$('#post-title').value.trim()||Array.from(text).slice(0,20).join('');
+  const note={id:'local-'+Date.now(),uid:'me',author:'我',initial:'我',tone:'sage',title,text,
+   topic:$('#post-topic').value.slice(2),kind:checkin?'checkin':'photo',art:2,image,shape:'medium',
+   likes:0,comments:[],minutes,date:new Date().toLocaleDateString('zh-CN')};
+  const updated={...cs,posts:[note,...cs.posts],checkins:checkin?[...cs.checkins,{day:key(),minutes}]:cs.checkins};
+  try{localStorage.setItem('qixin-community-preview-v1',JSON.stringify(updated))}
+  catch{tip.textContent='本机存储不足，笔记未保存，请更换小图后重试';return}
+  cs=updated;feed=checkin?'checkin':'discover';topic='全部';query='';
+  $('#community-search').value='';renderCommunity();closeModal();go('community');toast('已保存到本机');
+ };
+}
 $('#community-profile').onclick=myCommunity;let headband=null;
 $('#headband-connect').onclick=()=>{
  openModal('<h2 id="dialog-title">接入头环</h2><p id="band-status" role="status"></p><button class="primary" id="band-pair">选择蓝牙头环</button>');
